@@ -35,7 +35,8 @@ class NeonShape {
     }
     
     reset(randomizePosition = false) {
-        this.size = Math.random() * 80 + 30;
+        // Increased shape size (roughly double)
+        this.size = Math.random() * 150 + 60;
         this.x = randomizePosition ? Math.random() * width : (Math.random() > 0.5 ? -this.size : width + this.size);
         this.y = randomizePosition ? Math.random() * height : Math.random() * height;
         
