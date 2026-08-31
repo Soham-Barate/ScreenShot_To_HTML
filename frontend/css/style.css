@@ -61,25 +61,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Animated background gradient mesh ────────────────────────── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(139, 92, 246, 0.08), transparent),
-    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(59, 130, 246, 0.06), transparent),
-    radial-gradient(ellipse 50% 60% at 50% 50%, rgba(168, 85, 247, 0.04), transparent);
-  pointer-events: none;
-  z-index: 0;
-  animation: meshFloat 20s ease-in-out infinite alternate;
-}
-
-@keyframes meshFloat {
-  0%   { opacity: 1; transform: scale(1); }
-  50%  { opacity: 0.8; transform: scale(1.05); }
-  100% { opacity: 1; transform: scale(1); }
-}
+/* ── Removed CSS animated background in favor of Canvas BG ── */
 
 /* ── Scrollbar ────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
