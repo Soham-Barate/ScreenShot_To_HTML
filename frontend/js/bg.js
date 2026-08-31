@@ -5,6 +5,7 @@
  * that simulates a looping neon geometry video.
  */
 
+(() => {
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { alpha: false }); // Optimize for no alpha channel on root
 document.body.prepend(canvas);
@@ -123,3 +124,4 @@ function animate() {
 
 // Start animation
 animate();
+})();

@@ -2,10 +2,9 @@
  * ScreenShot → HTML  ·  Custom Neon Cursor & Trail
  */
 
-// Only activate custom cursor on non-touch devices
-if (window.matchMedia('(pointer: fine)').matches) {
+(() => {
     const cursorCanvas = document.createElement('canvas');
-    const ctx = cursorCanvas.getContext('2d', { alpha: true });
+    const ctx = cursorCanvas.getContext('2d');
     document.body.appendChild(cursorCanvas);
 
     cursorCanvas.style.position = 'fixed';
@@ -16,15 +15,16 @@ if (window.matchMedia('(pointer: fine)').matches) {
     cursorCanvas.style.zIndex = '9999';
     cursorCanvas.style.pointerEvents = 'none';
 
-    let width, height;
-    function resize() {
-        width = cursorCanvas.width = window.innerWidth;
-        height = cursorCanvas.height = window.innerHeight;
+    let cw, ch;
+    function resizeCursor() {
+        cw = cursorCanvas.width = window.innerWidth;
+        ch = cursorCanvas.height = window.innerHeight;
     }
-    window.addEventListener('resize', resize);
-    resize();
+    window.addEventListener('resize', resizeCursor);
+    resizeCursor();
 
-    const mouse = { x: -100, y: -100 }; // Start off-screen
+    // Start in the center of the screen so it's instantly visible
+    const mouse = { x: cw / 2, y: ch / 2 }; 
     const trail = [];
     const maxTrailLength = 25; 
     let isHovering = false; 
@@ -33,51 +33,34 @@ if (window.matchMedia('(pointer: fine)').matches) {
         mouse.x = e.clientX;
         mouse.y = e.clientY;
         
-        // Check if hovering over interactive elements
         const target = e.target;
         isHovering = !!(target && target.closest('a, button, input, select, .upload-zone, .copy-btn, .output-tab'));
     });
 
-    // Clear trail when mouse leaves window
-    window.addEventListener('mouseout', (e) => {
-        if (!e.relatedTarget) {
-            trail.length = 0; 
-            mouse.x = -100;
-            mouse.y = -100;
-        }
-    });
-
-    const neonViolet = '#8b5cf6'; // Dark neon violet matching theme
+    const neonViolet = '#8b5cf6';
 
     function animateCursor() {
-        ctx.clearRect(0, 0, width, height);
+        ctx.clearRect(0, 0, cw, ch);
         
-        // Manage trail inside the animation loop for smooth fixed-framerate decay
-        if (mouse.x !== -100) {
-            trail.push({ x: mouse.x, y: mouse.y });
-            if (trail.length > maxTrailLength) {
-                trail.shift();
-            }
+        // Push current mouse position every frame
+        trail.push({ x: mouse.x, y: mouse.y });
+        if (trail.length > maxTrailLength) {
+            trail.shift();
         }
         
         if (trail.length > 1) {
             ctx.beginPath();
             ctx.moveTo(trail[0].x, trail[0].y);
             
-            // Draw smooth trail
             for (let i = 1; i < trail.length - 1; i++) {
                 const xc = (trail[i].x + trail[i + 1].x) / 2;
                 const yc = (trail[i].y + trail[i + 1].y) / 2;
                 ctx.quadraticCurveTo(trail[i].x, trail[i].y, xc, yc);
             }
-            // Connect the last point
             ctx.lineTo(mouse.x, mouse.y);
             
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-            
-            // Fading trail effect via gradient could be complex, 
-            // but we can just draw the path with glowing strokes.
             
             // Solid stroke
             ctx.lineWidth = isHovering ? 4 : 2;
@@ -97,7 +80,7 @@ if (window.matchMedia('(pointer: fine)').matches) {
             ctx.globalAlpha = 1.0;
         }
 
-        // Draw Custom Cursor Shape (Rotating diamond)
+        // Draw Custom Cursor Shape
         const cursorSize = isHovering ? 10 : 5;
         const rotation = performance.now() * 0.003; 
         
@@ -130,4 +113,4 @@ if (window.matchMedia('(pointer: fine)').matches) {
     }
     
     animateCursor();
-}
+})();
