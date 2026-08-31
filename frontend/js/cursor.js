@@ -26,17 +26,12 @@ if (window.matchMedia('(pointer: fine)').matches) {
 
     const mouse = { x: -100, y: -100 }; // Start off-screen
     const trail = [];
-    const maxTrailLength = 20; 
+    const maxTrailLength = 25; 
     let isHovering = false; 
 
     window.addEventListener('mousemove', (e) => {
         mouse.x = e.clientX;
         mouse.y = e.clientY;
-        
-        trail.push({ x: mouse.x, y: mouse.y });
-        if (trail.length > maxTrailLength) {
-            trail.shift();
-        }
         
         // Check if hovering over interactive elements
         const target = e.target;
@@ -56,6 +51,14 @@ if (window.matchMedia('(pointer: fine)').matches) {
 
     function animateCursor() {
         ctx.clearRect(0, 0, width, height);
+        
+        // Manage trail inside the animation loop for smooth fixed-framerate decay
+        if (mouse.x !== -100) {
+            trail.push({ x: mouse.x, y: mouse.y });
+            if (trail.length > maxTrailLength) {
+                trail.shift();
+            }
+        }
         
         if (trail.length > 1) {
             ctx.beginPath();
@@ -122,14 +125,6 @@ if (window.matchMedia('(pointer: fine)').matches) {
         
         ctx.stroke();
         ctx.restore();
-        
-        // Contract the trail when mouse stops
-        if (trail.length > 0) {
-            const last = trail[trail.length - 1];
-            if (last.x === mouse.x && last.y === mouse.y) {
-                trail.shift();
-            }
-        }
         
         requestAnimationFrame(animateCursor);
     }
