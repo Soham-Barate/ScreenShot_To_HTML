@@ -106,14 +106,32 @@ async def websocket_generate(ws: WebSocket):
     try:
         # Receive the request payload
         raw = await ws.receive_text()
-        payload = json.loads(raw)
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError:
+            await ws.send_json({"type": "error", "value": "Invalid JSON payload."})
+            await ws.close()
+            return
+
+        if not isinstance(payload, dict):
+            await ws.send_json({"type": "error", "value": "Payload must be a JSON object."})
+            await ws.close()
+            return
 
         image_data = payload.get("image", "")
         model = payload.get("model", DEFAULT_MODEL)
         api_key = payload.get("apiKey")  # Optional frontend override
 
-        if not image_data:
+        if not isinstance(image_data, str) or not image_data.strip():
             await ws.send_json({"type": "error", "value": "No image data provided."})
+            await ws.close()
+            return
+
+        if not isinstance(model, str) or not model.strip():
+            model = DEFAULT_MODEL
+
+        if api_key is not None and not isinstance(api_key, str):
+            await ws.send_json({"type": "error", "value": "Invalid API key format."})
             await ws.close()
             return
 
@@ -141,11 +159,11 @@ async def websocket_generate(ws: WebSocket):
     except ValueError as e:
         await ws.send_json({"type": "error", "value": str(e)})
         await ws.close()
-    except Exception as e:
+    except Exception:
         traceback.print_exc()
         await ws.send_json({
             "type": "error",
-            "value": f"Generation failed: {str(e)}",
+            "value": "Generation failed due to an unexpected server error.",
         })
         await ws.close()
 
